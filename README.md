@@ -1,178 +1,178 @@
 # learn-with-ai
 
-给 AI 编程 Agent 加的一个桌面悬浮学习窗（Windows）。
+A desktop floating tutor window for coding agents (Windows).
 
-平时让 Claude Code、Cursor、dsh 这类 Agent 写东西很快，但它们写完你往往只落下一堆看不懂的代码。这个项目做的事是：你说想学什么东西，Agent 先只读看看环境，把任务拆成几步写进悬浮窗，然后**停下来等你点按钮**，而不是自己闷头全跑完。
+Coding agents like Claude Code, Cursor, or DeepSeek Harness can build things fast, but when they do, you usually end up with a pile of code you can't explain. This skill makes the agent slow down: it scans your environment read-only, breaks the task into small steps inside a separate always-on-top window, and **waits for you to click a button** instead of doing everything on its own.
 
-讲解可以在悬浮窗里直接问你自己的 API（DeepSeek、硅基流动、本地 Ollama 都行），也可以切回当前 Agent 的对话模型。只有需要真正改文件、跑命令的时候，悬浮窗才通知 Agent 去执行当前那一步，把真实输出带回来。
+You can get explanations inside the window using your own API key (DeepSeek, SiliconFlow, OpenRouter, or a local Ollama server), or route the explanations back to your agent's own model. Only when a step actually needs to edit files or run commands does the window hand that single step back to your agent and collect the real terminal output.
 
 ```text
-/ learn-with-ai 教我做 xxx
-        │
-        ▼
-Agent 只读摸底，拆成几步写进悬浮窗（不先动手）
-        │
-        ▼
-你在悬浮窗里看讲解、随便追问
-   ├─ 没配置外部 API → 切回「原主对话框模型」，让当前 Agent 写讲义
-   └─ 配了 API      → 悬浮窗直接调你的接口流式回答
-        │
-        ▼
-点「▶ 让 xx 执行第 k 步」→ Agent 只做这一步 → 把命令输出推回悬浮窗
+/learn-with-ai teach me how to build <task>
+        |
+        v
+Agent inspects read-only and writes N steps into the window (changes nothing yet)
+        |
+        v
+You read the explanation and ask follow-up questions in the window
+   |-- no external API configured -> uses your agent's own model ("host dialog")
+   |-- external API configured    -> window calls your API directly (streaming)
+        |
+        v
+Click "Run step k" -> agent executes ONLY step k -> real output appears in the window
 ```
 
-## 它能干什么
+## What it does
 
-- **左栏步骤，右栏讲解**：左边是拆好的步骤列表，右边是讲解正文和底部追问框。代码块可以一键复制。
-- **三种拆法**：界面左上角会显示当前模式——
-  - `边学边做`：做项目或跑工具用，拆成几步按步执行。
-  - `拆解复盘`：已经有现成代码或成果，按模块拆开讲原理，不重做。
-  - `引导思考`：数学、算法或概念题，先给思路和提示，不直接甩最终答案。
-- **讲解接口自己换**：右上角 `⚙️ 换模型/API` 里可以加多套 OpenAI 兼容接口，顶部下拉框随时切换。不填外部接口也能用，默认走当前对话的模型。
-- **笔记导出 Markdown**：点顶栏 `💾 存笔记`，会把当前这一课的速查要点、每步讲解、真实执行输出和你的追问问答拼成一篇 Markdown，追加到当天的笔记文件里（文件名是 `YYYY-MM-DD-领域.md`），可以直接放进 Obsidian 库。
+- **Steps on the left, lesson on the right**: the left sidebar lists every step and its status; the right pane renders Markdown with one-click code copying and a bottom box for follow-up questions.
+- **Three modes** (shown as a badge in the top-left of the window):
+  - *Build & learn* (`边学边做`): for coding and tooling tasks. Split into steps and executed one by one.
+  - *Walkthrough* (`拆解复盘`): for an existing project or finished result. Explains it piece by piece without redoing the work.
+  - *Guided reasoning* (`引导思考`): for math, algorithms, and concepts. Gives hints and one small question at a time instead of dumping the final answer.
+- **Bring your own model**: click the settings button in the top bar (`⚙️ 换模型/API`) to add multiple OpenAI-compatible endpoints and switch between them from the top dropdown. You don't have to add any API at all — the default engine uses the model in your current agent conversation.
+- **Export Markdown notes**: click `💾 存笔记` in the top bar to append the session's summary, step-by-step explanations, real command outputs, and your Q&A history into a daily Markdown file named `YYYY-MM-DD-<topic>.md`. Drop the folder into an Obsidian vault and it just works.
 
-它**做不到**的事也先写清楚：
+Things it **does not** do, upfront:
 
-- 只在 **Windows 10 / 11** 上跑过。代码里非 Windows 分支做了基本兼容，但没实测，Mac/Linux 用户慎用。
-- 悬浮窗按钮能不能自动唤醒 Agent 干活，取决于你用的 Agent 支不支持后台任务回调。不支持的话，点按钮后窗口会帮你复制「继续」两个字，切回对话框 `Ctrl+V` 发出去就行，不用手打。
-- 外部 API 也不是完全不要钱，只是不走你编程 Agent 套餐的额度，扣的是你填的那个 API 账户的余额（Ollama 本地跑不要钱）。
+- **Only tested on Windows 10 / 11.** The Python scripts have basic non-Windows fallbacks, but the floating window and `.bat` installer are built for Windows. Mac/Linux users are on their own for now.
+- **Auto-wakeup depends on your agent.** If your agent harness supports background-task completion notifications, clicking a button in the window wakes the agent automatically. If it doesn't, the window copies the word `继续` ("continue") to your clipboard — switch to the chat, press `Ctrl+V` and Enter, and the agent picks up right where it left off.
+- **"External API" doesn't mean free money.** Using DeepSeek or SiliconFlow avoids burning your coding agent's plan quota, but bills that API account instead. Local Ollama is free.
 
-## 环境要求
+## Requirements
 
-- Windows 10 或 Windows 11。
-- **Python 3.10 及以上**。安装时记得勾上 `Add python.exe to PATH`。
-- **Edge WebView2**：Win10/11 系统一般自带，不用额外装。如果打开窗口白屏或报 WebView2 缺失，去微软官网装一下 [Evergreen 运行时](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)。
-- 首次运行需要联网装两个 Python 包：`pywebview` 和 `httpx`。
+- Windows 10 or Windows 11.
+- **Python 3.10+**. During installation, check **Add python.exe to PATH**.
+- **Microsoft Edge WebView2 Runtime**. Preinstalled on almost all Windows 10/11 machines. If the window opens blank or complains about WebView2, grab the official [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+- Internet access on first run to download two Python packages: `pywebview` and `httpx`.
 
-## 安装
+## Install
 
-### 方式一：下载 zip，双击 `install.bat`（推荐给不熟命令行的）
+### Option 1: Download the zip and double-click `install.bat` (easiest)
 
-1. 去 [Releases](https://github.com/attentionisyouneed/learn-with-ai/releases/latest) 下载 `learn-with-ai.zip`。
-2. **完整解压**到一个固定目录，比如 `D:\tools\learn-with-ai`。不要直接在压缩软件窗口里双击，解压后把文件夹删了就打不开了。
-3. 双击 `install.bat`。它会：
-   - 在当前目录建一个 `.venv` 并装好依赖（先试清华镜像，失败换 PyPI 官方源）；
-   - 把你已经装了的 Agent 工具都扫一遍，把技能文件复制到它们各自的 skills 目录（`~/.agents/skills`、`~/.dsh/skills`、`~/.cursor/skills`、`~/.claude/skills`、`~/.gemini/config/skills`、`~/.codex/skills`、`~/.workbuddy/skills` 等）；
-   - 顺便给 OpenCode、Codex、Gemini CLI 写好斜杠命令入口。
-4. 装完在 Agent 里**新开一个对话**，输入 `/learn-with-ai 你的任务`。旧对话如果提示找不到技能，开新对话就有了。
+1. Download `learn-with-ai.zip` from the [latest release](https://github.com/attentionisyouneed/learn-with-ai/releases/latest).
+2. **Extract it fully** to a folder you'll keep, e.g. `C:\tools\learn-with-ai`. Don't run it directly inside an archive preview window, and don't delete the extracted folder afterwards — that's where your `.venv` and notes live.
+3. Double-click `install.bat`. It will:
+   - create `.venv` in that folder and install `pywebview` + `httpx` (tries the Tsinghua mirror first, falls back to official PyPI);
+   - detect which agent tools you have installed and copy the skill into their skills folders (`~/.agents/skills`, `~/.dsh/skills`, `~/.cursor/skills`, `~/.claude/skills`, `~/.gemini/config/skills`, `~/.codex/skills`, `~/.workbuddy/skills`, etc.);
+   - write `/learn-with-ai` command shims for OpenCode, Codex, and Gemini CLI if those tools are installed.
+4. Open a **new conversation** in your agent and type `/learn-with-ai <what you want to learn>`. If an existing chat says the skill isn't found, start a fresh chat so it reloads the skill list.
 
-### 方式二：用 `npx skills` 安装
+### Option 2: Install with `npx skills`
 
-如果你装了 Node.js，可以直接用 [skills CLI](https://github.com/vercel-labs/skills)：
+If you have Node.js installed, you can use the [skills CLI](https://github.com/vercel-labs/skills):
 
 ```bash
-# 装到当前项目（只在这个仓库里生效）
+# Install into the current project (project-scoped, the default)
 npx skills add attentionisyouneed/learn-with-ai
 
-# 或者加 -g 装到全局用户目录（所有项目都能用）
+# Or install globally for your user (-g) so every project can use it
 npx skills add attentionisyouneed/learn-with-ai -g
 ```
 
-这条路径不需要手动运行 `install.bat`：第一次调用 `/learn-with-ai` 时，`tutor_ctl.py` 发现没有 `.venv` 或缺 `httpx`，会自己在技能目录下建 `.venv`、装依赖并写好配置。第一次大概要等一两分钟下载包，终端里看到 pip 输出是正常的。
+You don't need to run `install.bat` this way. On the very first invocation of `/learn-with-ai`, `tutor_ctl.py` notices that `.venv` or `httpx` is missing, creates `.venv` inside the skill folder, installs the dependencies, writes `env.json`, and then starts normally. Expect the first run to take 1–2 minutes while pip downloads packages.
 
-注意：`npx skills` 装出来的路径和你自己 Agent 默认扫描的目录不一定一样，如果输入 `/learn-with-ai` 没反应，直接对 Agent 说「读取 `<你安装位置>/SKILL.md`，按里面的说明执行」即可。
+Heads-up: if `npx skills` installs into a non-standard folder for your agent, `/learn-with-ai` might not auto-register. In that case just tell your agent: `Read <path-to-installed-folder>/SKILL.md and follow its instructions`.
 
-## 怎么用
+## Usage
 
-装好后在对话框输入：
+In your agent chat:
 
 ```text
-/learn-with-ai 带我写一个 Python 脚本批量重命名文件，顺便教我原理
+/learn-with-ai Help me write a Python script to batch-rename my photos and teach me how it works
 ```
 
-不想打斜杠命令也行，说「开启学习模式，带我拆解一下这个文件夹」「帮我复盘一下这个项目」这类话也会触发。退出学习模式就直接说「正常回答」或「后面直接做完」。
+You don't strictly need the slash command. Saying things like `Start learning mode and break this task down into steps` or `Teach me this codebase step by step` also works. To turn it off and go back to normal answers, say `Stop learning mode` or `Just finish the rest directly`.
 
-悬浮窗按钮和状态说明：
+Button reference (labels shown in the app's UI, which is currently in Chinese):
 
-| 位置 | 文字 | 作用 |
+| Where | Label on screen | What it does |
 |---|---|---|
-| 左侧列表 | 步骤标题 | 点哪条看哪条，不会自动往下跑 |
-| 右侧主按钮 | `📖 开始通俗讲解这一步` | 生成这一步的大白话讲解 |
-| 右侧主按钮 | `▶ 让 <Agent名> 执行第 k 步` | 让当前 Agent 去执行这一步，完成后把结果写回来 |
-| 右侧次按钮 | `⚡ 全部自动做完` | 不想一步一步等时点它，Agent 会把剩余步骤连着跑完 |
-| 底部输入框 | `追问` | 接着当前这一步继续问，可以反复问 |
-| 顶栏下拉框 | 模型名称 | 切换「原主对话框模型」和你保存的外部 API |
-| 顶栏按钮 | `⚙️ 换模型/API` | 新增、编辑、删除外部接口配置 |
-| 顶栏按钮 | `💾 存笔记` | 把当前学习进度存成 Markdown |
+| Left sidebar | Step titles | Click any step to read it; nothing runs automatically |
+| Main pane button | `📖 开始通俗讲解这一步` | Explain this step in plain language |
+| Main pane button | `▶ 让 <Agent> 执行第 k 步` | Have your agent execute only step *k* and report back |
+| Secondary button | `⚡ 全部自动做完` | Run all remaining steps in sequence if you don't want to click each one |
+| Bottom input | `追问` | Ask a follow-up question about the current step |
+| Top dropdown | Model name | Switch between your agent's model and your saved API profiles |
+| Top-right button | `⚙️ 换模型/API` | Add, edit, or delete API endpoints |
+| Top-right button | `💾 存笔记` | Save the current session to a Markdown file |
 
-平时想手动把悬浮窗叫出来（比如关掉了窗口但任务还没做完），双击技能目录里的 `启动学习悬浮窗.vbs`（无黑框），它会接着上次的进度显示。
+If you close the floating window by accident, double-click `启动学习悬浮窗.vbs` in the skill folder (or `.bat` as a fallback) to bring it back with your progress intact. The `.vbs` and `.bat` launchers are pure ASCII so Windows Script Host never chokes on encoding.
 
-## 配置自己的 API
+## Setting up your own API
 
-不配外部 API 也能用：在顶栏下拉框选「💬 原主对话框模型」，Agent 会把讲解写好推到悬浮窗右栏。
+You can skip this section completely. With no external API configured, keep the top dropdown on **「💬 原主对话框模型」** (your agent's own model) and the agent will write lessons into the window for you.
 
-如果你想在悬浮窗里直接追问、少占主对话上下文，点右上角 **`⚙️ 换模型/API`**，弹窗里已经放了几个一键填地址的按钮：
+To ask follow-up questions directly in the window without spending your agent's context, click **`⚙️ 换模型/API`** (top-right). The dialog includes preset buttons that fill in the base URL for you:
 
-| 平台 | 一键按钮 | Base URL（自动填好） | API Key | 模型名 |
+| Provider | Preset button | Base URL (auto-filled) | API Key | Model |
 |---|---|---|---|---|
-| DeepSeek 官方 | `DeepSeek 官方` | `https://api.deepseek.com/v1` | 必填 | 留空自动拉取，或手填 `deepseek-chat` |
-| 硅基流动 | `硅基流动` | `https://api.siliconflow.cn/v1` | 必填 | 留空自动拉取，或填平台上的模型 ID |
-| OpenRouter | `OpenRouter` | `https://openrouter.ai/api/v1` | 必填 | 留空自动拉取 |
-| 本地 Ollama | `本地 Ollama` | `http://127.0.0.1:11434/v1` | 留空 | 留空自动拉取本机模型 |
+| DeepSeek | `DeepSeek 官方` | `https://api.deepseek.com/v1` | Required | Leave blank to auto-fetch, or type `deepseek-chat` |
+| SiliconFlow | `硅基流动` | `https://api.siliconflow.cn/v1` | Required | Leave blank to auto-fetch, or paste a model ID |
+| OpenRouter | `OpenRouter` | `https://openrouter.ai/api/v1` | Required | Leave blank to auto-fetch |
+| Local Ollama | `本地 Ollama` | `http://127.0.0.1:11434/v1` | Leave blank | Leave blank to auto-fetch local models |
 
-操作顺序：
+Steps:
 
-1. 点上面的平台按钮填好地址，粘贴你的 API Key（Ollama 不用填）。
-2. 点 `🔄 测试并拉取` 验证能不能连上，顺便把模型列表拉下来选；不点也行，模型名留空保存时会自动拉。
-3. 点 **`保存并启用`**，弹窗关掉后确认顶栏下拉框停在刚加的这个渠道上。
+1. Click a preset button (or type any OpenAI-compatible Base URL) and paste your API key. Leave it blank for local Ollama.
+2. Click `🔄 测试并拉取` to test the connection and pick from a list of models. Or just leave the model field empty — saving will fetch and pick one automatically.
+3. Click **`保存并启用`** (Save & enable), then make sure the top dropdown on the main window points to the profile you just added.
 
-填 `127.0.0.1` 或 `localhost` 时会自动直连，不走系统代理，本机跑了 Clash/v2ray 也不会把 Ollama 请求发到代理上去。
+Requests to `127.0.0.1` or `localhost` automatically bypass your system proxy, so a running Clash/V2Ray instance won't hijack local Ollama traffic.
 
-密钥存在 `%APPDATA%\LearnWithAI\` 下面的配置文件里，权限只限你当前 Windows 用户，不会被复制进任何 skills 目录或打进 zip。
+API keys are stored under `%APPDATA%\LearnWithAI\` for your Windows user account only. They are never copied into skill folders and never included in the zip or Git repo.
 
-## 笔记存到哪里
+## Where notes are saved
 
-点 `💾 存笔记` 时，保存目录按下面的顺序找：
+Clicking `💾 存笔记` picks the first available location in this order:
 
-1. 你本机配置里如果显式改过 `journal_dir`，用你改的那个。
-2. 看 `%APPDATA%\LearnWithAI\env.json` 里有没有 `source_dir`，有就存到 `<source_dir>\journal\`（双击 `install.bat` 安装的话，就是解压目录下的 `journal` 文件夹）。
-3. 都没有（比如纯用 `npx skills` 装的），存到 `文档\LearnWithAI-Notes`（即 `C:\Users\<你>\Documents\LearnWithAI-Notes`）。
+1. A `journal_dir` you explicitly configured in local settings.
+2. `<source_dir>\journal\` using `source_dir` from `%APPDATA%\LearnWithAI\env.json` (with `install.bat`, this is the `journal` folder inside the folder you extracted).
+3. `~/Documents/LearnWithAI-Notes` (`C:\Users\<you>\Documents\LearnWithAI-Notes`), used by default for pure `npx skills` installs.
 
-也就是说不会假设你的电脑有 D 盘。
+It never assumes you have a D: drive.
 
-## 常见问题
+## Troubleshooting
 
-**第一次运行等了很久还没弹窗？**
-第一次会现场下载安装 `pywebview` 和 `httpx`，国内网络如果访问 PyPI 慢会重试镜像，一般两分钟内装完。可以看一眼技能目录下有没有生成 `.venv\Scripts\python.exe`，有了就说明快好了。
+**First launch is taking forever and no window appears.**
+It's downloading and installing `pywebview` and `httpx` into `.venv`. On slow connections pip retries mirrors before falling back, which can take up to 2 minutes. You can watch `.venv\Scripts\python.exe` appear in the skill folder — once it's there, the window is close behind.
 
-**提示 `python` 不是内部或外部命令？**
-Python 没加进 PATH。重新运行 Python 安装包选 `Modify` 勾上 PATH，或者直接运行技能目录里的 `install.bat`（如果系统里装了但 PATH 没配，先手动修好 PATH 再跑）。
+**`'python' is not recognized as an internal or external command`.**
+Python isn't on your PATH. Re-run the Python installer, choose `Modify`, and check `Add Python to environment variables`, or run `python` from where you installed it.
 
-**点了执行按钮，Agent 没反应，窗口提示复制了「继续」？**
-说明你当前这个 Agent 前端不支持后台任务完成唤醒（或者你没在后台挂着 `wait`）。切回 Agent 对话框，按 `Ctrl+V` 回车就行。按钮执行结果已经保存在悬浮窗里了，不会丢。
+**I clicked Run step, but my agent didn't wake up — it just says a command was copied.**
+Your agent harness doesn't support background-task wakeup (or `wait` isn't running in the background). Switch to the chat window, press `Ctrl+V` and hit Enter. Nothing is lost; the pending action is already queued.
 
-**窗口白屏 / 提示 WebView2 相关报错？**
-多半是系统精简掉了 WebView2，装一下 [微软官方 WebView2 运行时](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/) 再试。
+**Blank white window, or WebView2 errors.**
+Your system is missing WebView2 (common on stripped-down "Lite" ISOs). Install the [official WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and relaunch.
 
-**Ollama 连不上？**
-确认 `ollama serve` 在跑（或者你打开过 Ollama 桌面端），并且浏览器能打开 `http://127.0.0.1:11434`。模型名留空点 `🔄 测试并拉取`，能列出你本地拉过的模型就说明通了。
+**Can't connect to Ollama.**
+Make sure `ollama serve` is running (or the Ollama desktop tray app is open) and `http://127.0.0.1:11434` loads in your browser. In settings, click the `本地 Ollama` preset and hit `🔄 测试并拉取` — seeing your locally pulled models in the dropdown means it's working.
 
-**想卸载？**
-删除 `install.bat` 复制过去的几个技能目录下的 `learn-with-ai` 文件夹即可，例如 `%USERPROFILE%\.agents\skills\learn-with-ai`、`%USERPROFILE%\.dsh\skills\learn-with-ai` 等。想连 API Key 一起清掉，再删 `%APPDATA%\LearnWithAI` 文件夹。`.venv` 和 `journal`（你的笔记）在解压目录里，删解压目录前记得先把 `journal` 里的笔记拷走。
+**Uninstalling.**
+Delete the `learn-with-ai` folder inside each skill directory that `install.bat` copied to (for example `%USERPROFILE%\.agents\skills\learn-with-ai` and `%USERPROFILE%\.dsh\skills\learn-with-ai`). To wipe your saved API keys too, delete `%APPDATA%\LearnWithAI`. Your notes in `journal/` are plain Markdown files — copy them out before deleting your extracted folder.
 
-## 目录结构
+## Project layout
 
 ```text
 learn-with-ai/
-├── SKILL.md                    # Agent 读的规则文件：怎么拆步骤、怎么跟悬浮窗配合
-├── install.bat                 # 一键建 venv + 复制到本机各 Agent 技能目录
-├── 启动学习悬浮窗.vbs          # 手动唤起悬浮窗（纯 ASCII，避免编码报错）
-├── 启动学习悬浮窗.bat          # 备用启动脚本
-├── requirements.txt            # 只有 pywebview 和 httpx
+├── SKILL.md                    # The instructions your agent reads and follows
+├── install.bat                 # Creates .venv and copies the skill to detected agent folders
+├── 启动学习悬浮窗.vbs          # Manual launcher (no console window; pure ASCII)
+├── 启动学习悬浮窗.bat          # Fallback launcher
+├── requirements.txt            # pywebview + httpx
 ├── scripts/
-│   ├── tutor_ctl.py            # 命令行桥：Agent 通过它加载步骤、等按钮事件、回传结果
-│   ├── tutor_daemon.py         # 常驻后台服务 + WebView2 窗口（只监听 127.0.0.1，带随机 token）
-│   ├── tutor_config.py         # 接口配置读写、模型列表拉取、路径解析
-│   ├── tutor_prompts.py        # 讲解用的提示词模板和笔记 Markdown 拼装
-│   └── ui/app.html             # 悬浮窗前端页面（无外部 CDN，离线可开）
-└── references/                 # 给 Agent 参考的模板和网页版提示词
+│   ├── tutor_ctl.py            # CLI bridge: load steps, await button events, push outputs back
+│   ├── tutor_daemon.py         # Local HTTP server + pywebview window (binds 127.0.0.1, token-protected)
+│   ├── tutor_config.py         # API profiles, model fetching, path resolution
+│   ├── tutor_prompts.py        # Teaching prompts and Markdown note formatting
+│   └── ui/app.html             # Self-contained frontend (no external CDNs, works offline)
+└── references/                 # Session JSON templates and prompts for web chatbots
 ```
 
-## 隐私说明
+## Privacy
 
-- 悬浮窗后台服务只绑定 `127.0.0.1` 的随机空闲端口，并且每个请求都要带启动时随机生成的 token，局域网上的其他机器访问不到。
-- 不调外部 API 时，内容只在你的 Agent 和本地悬浮窗之间传；调外部 API 时，发送的内容只发给你自己填的那个接口地址。
-- 没有任何遥测上报，代码里也不带任何预设的第三方接口地址或密钥。
+- The local backend only listens on `127.0.0.1` on a random free port, and every HTTP request requires a random token generated at startup. Other machines on your LAN can't reach it.
+- If you use your agent's model, lesson text travels only between your agent and the local window. If you configure an external API, prompts go directly to the endpoint you configured — nowhere else.
+- No telemetry, no analytics, and no hardcoded third-party endpoints or keys in the source code.
 
 ## License
 
