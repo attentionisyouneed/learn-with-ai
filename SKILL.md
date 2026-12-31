@@ -19,7 +19,7 @@ description: 按需触发的「双栏置顶学习悬浮窗 + 双引擎讲解（�
 - **讲解与追问**：在独立置顶双栏桌面悬浮窗（`scripts/tutor_daemon.py`，`780×650` 原生 Edge WebView2）里进行。
   - 用户可在窗口右上角 `⚙️ 换模型/API` 中填入**任意自己想用的 OpenAI 兼容 API**（Base URL / API Key / Model，无任何写死默认渠道，配置仅保存在本机 `%APPDATA%\LearnWithAI` 目录内），在悬浮窗内自由预习、无限追问，**0 主对话积分消耗**；
   - 也可随时把引擎下拉框切到 **「💬 原主对话框模型」**，由当前对话的主模型按同样的高标准生成精讲并写回悬浮窗右侧面板统一展示。
-- **执行与验收**：用户在悬浮窗点 `▶ 让 <Agent> 执行第 k 步` 或 `⚡ 快进执行剩余` 时，后台挂起的 `tutor_ctl.py wait` 自动退出并返回 JSON 事件唤醒你执行，执行完再把真实输出推回悬浮窗（若宿主工具无后台任务完成回调，自动无缝退回为 `poll` + 剪贴板口令 `继续`，绝不卡死超时）。
+- **执行与验收**：用户在悬浮窗点 `▶ 让 <Agent> 执行第 k 步` 或 `⚡ 全部自动做完` 时，后台挂起的 `tutor_ctl.py wait` 自动退出并返回 JSON 事件唤醒你执行，执行完再把真实输出推回悬浮窗（若宿主工具无后台任务完成回调，自动退回为 `poll` + 剪贴板口令 `继续`）。
 
 ---
 
@@ -52,7 +52,7 @@ description: 按需触发的「双栏置顶学习悬浮窗 + 双引擎讲解（�
      }
      ```
 3. **定位控制器并加载会话（自动拉起悬浮窗 & 自动识别宿主名称）**：
-   - `<SKILL_DIR>` 为本 `SKILL.md` 所在目录；若不确定绝对路径，通用回退路径为 `%USERPROFILE%\.agents\skills\learn-with-ai`（Windows）或 `~/.agents/skills/learn-with-ai`。
+   - `<SKILL_DIR>` 为本次加载的这份 `SKILL.md` 所在目录（不要写死成某个固定绝对路径；通过 `npx skills add` 安装时它可能位于当前项目目录或 `~/.agents/skills/learn-with-ai`）。
    - 先运行 `python "<SKILL_DIR>/scripts/tutor_ctl.py" ping`（若系统 Python 不在 PATH，优先使用 `%APPDATA%\LearnWithAI\env.json` 中记录的 `venv_python`，或 `<SKILL_DIR>/.venv/Scripts/python.exe`）。
    - **首次调用免手动安装**：通过 `npx skills add` 安装但未生成 `.venv` 时，`tutor_ctl.py` 会在首次运行自动在 `<SKILL_DIR>/.venv` 创建虚拟环境、通过清华镜像（失败自动回退官方 PyPI）安装 `requirements.txt` 并写入 `env.json`；首次运行多花 1～2 分钟属正常现象，请勿中断或重复并发拉起。
    - **常规 Harness（`dsh` / Claude Code / Cursor / Codex / WorkBuddy / AutoClaw）**：
@@ -110,7 +110,7 @@ description: 按需触发的「双栏置顶学习悬浮窗 + 双引擎讲解（�
 
 ## 6. 归档到 Obsidian（双层笔记）
 
-用户直接在悬浮窗顶部点击 **「📝 归档 Obsidian」** 即可一键将当前学习会话（**上层 3～5 行速查卡 + 下方完整细讲讲义、真实执行输出与全部追问问答**）追加保存到学习笔记目录下的 `<YYYY-MM-DD>-<领域>.md`。
+用户直接在悬浮窗顶部点击 **「💾 存笔记」** 即可一键将当前学习会话（速查要点 + 细讲内容、真实执行输出与追问问答）追加保存到学习笔记目录下的 `<YYYY-MM-DD>-<领域>.md`。
 
 默认笔记目录按以下顺序自动解析（兼容只有 C 盘的电脑）：
 1. 若本机配置里已显式设置 `journal_dir`，优先使用该目录；
