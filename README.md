@@ -51,7 +51,13 @@
 ### 方式二：开发者用 `npx skills add` 安装
 
 ```bash
-npx skills add <你的GitHub用户名>/learn-with-ai
+npx skills add attentionisyouneed/learn-with-ai
+```
+
+或者直接使用仓库地址：
+
+```bash
+npx skills add https://github.com/attentionisyouneed/learn-with-ai.git
 ```
 
 - 支持 `npx skills` 的 Agent 会自动识别并安装本技能（含 `SKILL.md` 与 `scripts/`、`references/`）。
